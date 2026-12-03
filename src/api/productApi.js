@@ -1,4 +1,8 @@
+
 const API_URL = "https://dummyjson.com/products";
+
+// Keep favourite IDs during the current browser session
+const favoriteIds = new Set();
 
 export const fetchProducts = async () => {
   const response = await fetch(`${API_URL}?limit=30`);
@@ -9,7 +13,10 @@ export const fetchProducts = async () => {
 
   const data = await response.json();
 
-  return data.products;
+  return data.products.map((product) => ({
+    ...product,
+    isFavorite: favoriteIds.has(product.id),
+  }));
 };
 
 export const fetchProductById = async (id) => {
@@ -19,7 +26,12 @@ export const fetchProductById = async (id) => {
     throw new Error("Failed to fetch product details. Please try again.");
   }
 
-  return response.json();
+  const product = await response.json();
+
+  return {
+    ...product,
+    isFavorite: favoriteIds.has(product.id),
+  };
 };
 
 export const updateProductFavorite = async (id, isFavorite) => {
@@ -37,5 +49,17 @@ export const updateProductFavorite = async (id, isFavorite) => {
     throw new Error("Failed to update favorite.");
   }
 
-  return response.json();
+  const updatedProduct = await response.json();
+
+  // Save the favourite status locally for future refetches
+  if (isFavorite) {
+    favoriteIds.add(id);
+  } else {
+    favoriteIds.delete(id);
+  }
+
+  return {
+    ...updatedProduct,
+    isFavorite,
+  };
 };
