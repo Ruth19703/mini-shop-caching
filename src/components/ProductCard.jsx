@@ -1,4 +1,13 @@
-function ProductCard({ product, onToggleFavorite, onViewDetails }) {
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCartPlus } from "@fortawesome/free-solid-svg-icons";
+
+function ProductCard({
+  product,
+  onToggleFavorite,
+  onViewDetails,
+  onAddToCart,
+}) {
   return (
     <article className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       <div className="relative flex h-52 items-center justify-center bg-gray-50 p-4">
@@ -37,13 +46,24 @@ function ProductCard({ product, onToggleFavorite, onViewDetails }) {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onViewDetails(product.id)}
-          className="w-full rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white transition hover:bg-blue-700"
-        >
-          View Details
-        </button>
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => onViewDetails(product.id)}
+            className="w-full rounded-lg border border-blue-900 px-4 py-2 font-semibold text-blue-900 transition hover:bg-blue-50"
+          >
+            View Details
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onAddToCart(product)}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white transition hover:bg-blue-700"
+          >
+            <FontAwesomeIcon icon={faCartPlus} />
+            Add to Cart
+          </button>
+        </div>
       </div>
     </article>
   );
