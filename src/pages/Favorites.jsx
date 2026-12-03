@@ -1,0 +1,83 @@
+
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { useFavorites } from "../hooks/useFavorites";
+import { productKeys } from "../queries/productKeys";
+import Navbar from "../components/Navbar";
+import ProductGrid from "../components/ProductGrid";
+
+function Favorites() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { toggleFavorite } = useFavorites();
+
+  const products =
+    queryClient.getQueryData(productKeys.list()) || [];
+
+  const favoriteProducts = products.filter(
+    (product) => product.isFavorite
+  );
+
+  const handleRemoveFavorite = (product) => {
+    toggleFavorite(product);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+
+      <main className="mx-auto max-w-7xl px-6 py-10">
+        <button
+          onClick={() => navigate("/")}
+          className="mb-8 font-semibold text-blue-900 hover:text-blue-600"
+        >
+          ← Continue Shopping
+        </button>
+
+        <div className="mb-8">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-blue-600">
+            Your Collection
+          </p>
+
+          <h1 className="text-3xl font-bold text-blue-950">
+            My Favourites
+          </h1>
+
+          <p className="mt-2 text-gray-600">
+            Keep track of the products you love.
+          </p>
+        </div>
+
+        {favoriteProducts.length > 0 ? (
+          <ProductGrid
+            products={favoriteProducts}
+            onToggleFavorite={handleRemoveFavorite}
+            onViewDetails={(id) => navigate(`/products/${id}`)}
+          />
+        ) : (
+          <div className="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
+            <div className="mb-4 text-5xl">♡</div>
+
+            <h2 className="text-xl font-bold text-gray-800">
+              No favourites yet
+            </h2>
+
+            <p className="mt-2 text-gray-500">
+              Explore our collection and save the products you love.
+            </p>
+
+            <button
+              onClick={() => navigate("/")}
+              className="mt-6 rounded-lg bg-blue-900 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+            >
+              Explore Products
+            </button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default Favorites;
