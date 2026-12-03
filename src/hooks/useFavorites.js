@@ -1,3 +1,4 @@
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateProductFavorite } from "../api/productApi";
 import { productKeys } from "../queries/productKeys";
@@ -26,15 +27,26 @@ export const useFavorites = () => {
         queryKey: productKeys.details(),
       });
 
-      // Update every cached product list
+      // Update the products inside every cached page
       queryClient.setQueriesData(
         { queryKey: productKeys.lists() },
-        (oldData) =>
-          oldData?.map((item) =>
-            item.id === product.id
-              ? { ...item, isFavorite: newFavoriteStatus }
-              : item
-          )
+        (oldData) => {
+          if (!oldData || !Array.isArray(oldData.products)) {
+            return oldData;
+          }
+
+          return {
+            ...oldData,
+            products: oldData.products.map((item) =>
+              item.id === product.id
+                ? {
+                    ...item,
+                    isFavorite: newFavoriteStatus,
+                  }
+                : item
+            ),
+          };
+        }
       );
 
       // Update the individual product detail cache
@@ -42,7 +54,10 @@ export const useFavorites = () => {
         productKeys.detail(product.id),
         (oldData) =>
           oldData
-            ? { ...oldData, isFavorite: newFavoriteStatus }
+            ? {
+                ...oldData,
+                isFavorite: newFavoriteStatus,
+              }
             : oldData
       );
 

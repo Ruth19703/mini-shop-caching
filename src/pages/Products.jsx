@@ -1,5 +1,7 @@
 
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import { useProducts } from "../hooks/useProducts";
 import { useFavorites } from "../hooks/useFavorites";
 import { useOrderStatus } from "../hooks/useOrderStatus";
@@ -13,23 +15,37 @@ import OrderStatus from "../components/OrderStatus";
 function Products() {
   const navigate = useNavigate();
 
+  const [currentPage, setCurrentPage] = useState(1);
+
   const {
-    data: products = [],
+    data,
     isPending,
     isError,
     error,
     isFetching,
     refetch,
-  } = useProducts();
+  } = useProducts(currentPage);
+
+  const products = data?.products ?? [];
+  const totalProducts = data?.total ?? 0;
+  const totalPages = data?.totalPages ?? 0;
 
   const { toggleFavorite, isUpdatingFavorite } = useFavorites();
   const { addToCart } = useCart();
 
-  const {
-    order,
-    isFetching: isPolling,
-    advanceOrder,
-  } = useOrderStatus();
+  const { order } = useOrderStatus();
+
+  const changePage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  // Keep the first three page numbers visible
+  const visiblePages = Array.from(
+    { length: Math.min(3, totalPages) },
+    (_, index) => index + 1
+  );
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -54,23 +70,6 @@ function Products() {
 
         <section className="mb-10">
           <OrderStatus order={order} />
-
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={advanceOrder}
-              disabled={order.status === "delivered"}
-              className="rounded-lg bg-blue-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Simulate Next Order Status
-            </button>
-
-            <span className="text-sm text-gray-500">
-              {isPolling
-                ? "Checking order..."
-                : "Order status is up to date"}
-            </span>
-          </div>
         </section>
 
         <section>
@@ -81,23 +80,8 @@ function Products() {
               </h2>
 
               <p className="mt-1 text-sm text-gray-500">
-                {products.length} products available
+                {totalProducts} products available
               </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-gray-500">
-                {isFetching ? "Updating products..." : "Latest products"}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                className="rounded-lg border border-blue-900 px-4 py-2 text-sm font-semibold text-blue-900 transition hover:bg-blue-50 disabled:opacity-50"
-              >
-                Refresh Products
-              </button>
             </div>
           </div>
 
@@ -118,12 +102,83 @@ function Products() {
               </button>
             </div>
           ) : (
-            <ProductGrid
-              products={products}
-              onToggleFavorite={toggleFavorite}
-              onAddToCart={addToCart}
-              onViewDetails={(id) => navigate(`/products/${id}`)}
-            />
+            <>
+              <ProductGrid
+                products={products}
+                onToggleFavorite={toggleFavorite}
+                onAddToCart={addToCart}
+                onViewDetails={(id) => navigate(`/products/${id}`)}
+              />
+
+              {totalPages > 1 && (
+                <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => changePage(currentPage - 1)}
+                    disabled={currentPage === 1 || isFetching}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+
+                  {visiblePages.map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      onClick={() => changePage(page)}
+                      disabled={isFetching}
+                      aria-current={
+                        currentPage === page ? "page" : undefined
+                      }
+                      className={`h-10 min-w-10 rounded-lg px-3 text-sm font-semibold transition ${
+                        currentPage === page
+                          ? "bg-blue-900 text-white"
+                          : "border border-gray-300 bg-white text-gray-700 hover:bg-blue-50"
+                      } disabled:cursor-not-allowed disabled:opacity-60`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                  {totalPages > 3 && (
+                    <>
+                      <span className="px-2 text-gray-500">
+                        ...
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => changePage(totalPages)}
+                        disabled={isFetching}
+                        aria-current={
+                          currentPage === totalPages ? "page" : undefined
+                        }
+                        className={`h-10 min-w-10 rounded-lg px-3 text-sm font-semibold transition ${
+                          currentPage === totalPages
+                            ? "bg-blue-900 text-white"
+                            : "border border-gray-300 bg-white text-gray-700 hover:bg-blue-50"
+                        } disabled:cursor-not-allowed disabled:opacity-60`}
+                      >
+                        {totalPages}
+                      </button>
+                    </>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => changePage(currentPage + 1)}
+                    disabled={currentPage === totalPages || isFetching}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+
+              <p className="mt-4 text-center text-sm text-gray-500">
+                Page {currentPage} of {totalPages}
+              </p>
+            </>
           )}
 
           {isUpdatingFavorite && (

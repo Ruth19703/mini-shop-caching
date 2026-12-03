@@ -11,21 +11,18 @@ import LoadingSkeleton from "../components/LoadingSkeleton";
 function Favorites() {
   const navigate = useNavigate();
 
-  // Get products from the React Query cache
   const {
-    data: products = [],
+    data,
     isPending,
     isError,
     error,
-  } = useProducts();
+  } = useProducts(1);
 
-  // Manage favourite products
+  const products = data?.products ?? [];
+
   const { toggleFavorite } = useFavorites();
-
-  // Manage shopping cart
   const { addToCart } = useCart();
 
-  // Display only favourite products
   const favoriteProducts = products.filter(
     (product) => product.isFavorite
   );

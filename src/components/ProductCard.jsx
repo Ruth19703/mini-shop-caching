@@ -1,6 +1,9 @@
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCartPlus } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCartPlus,
+  faHeart,
+} from "@fortawesome/free-solid-svg-icons";
 
 function ProductCard({
   product,
@@ -20,10 +23,18 @@ function ProductCard({
         <button
           type="button"
           onClick={() => onToggleFavorite(product)}
-          aria-label="Toggle favorite"
-          className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl shadow transition hover:scale-110"
+          aria-label={
+            product.isFavorite
+              ? "Remove from favorites"
+              : "Add to favorites"
+          }
+          className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow transition hover:scale-110 ${
+            product.isFavorite
+              ? "text-[#8B0000]"
+              : "text-gray-400"
+          }`}
         >
-          {product.isFavorite ? "❤️" : "🤍"}
+          <FontAwesomeIcon icon={faHeart} />
         </button>
       </div>
 

@@ -1,3 +1,4 @@
+
 function OrderStatus({ order }) {
   const statuses = {
     processing: {
@@ -20,24 +21,50 @@ function OrderStatus({ order }) {
   const currentStatus = statuses[order.status];
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gray-900">Order Status</h2>
+    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <p className="mb-3 text-sm font-medium text-gray-500">
+          Order Status
+        </p>
 
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${currentStatus.color}`}>
+        <span
+          className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${currentStatus.color}`}
+        >
           {currentStatus.label}
         </span>
+
+        <p className="mt-3 text-sm text-gray-600">
+          {currentStatus.message}
+        </p>
       </div>
 
-      <p className="text-gray-600">{currentStatus.message}</p>
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <p className="mb-3 text-sm font-medium text-gray-500">
+          Order Number
+        </p>
 
-      <p className="mt-3 text-sm text-gray-500">
-        Order number: #{order.id}
-      </p>
+        <h3 className="text-2xl font-bold text-blue-950">
+          #{order.id}
+        </h3>
 
-      <p className="mt-2 text-sm text-gray-500">
-        Last updated: {new Date(order.updatedAt).toLocaleTimeString()}
-      </p>
+        <p className="mt-2 text-sm text-gray-500">
+          Your order reference
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <p className="mb-3 text-sm font-medium text-gray-500">
+          Last Updated
+        </p>
+
+        <h3 className="text-lg font-bold text-blue-950">
+          {new Date(order.updatedAt).toLocaleTimeString()}
+        </h3>
+
+        <p className="mt-2 text-sm text-gray-500">
+          Latest order activity
+        </p>
+      </div>
     </section>
   );
 }
