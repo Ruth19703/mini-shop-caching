@@ -1,9 +1,13 @@
+
 export const productKeys = {
   all: ["products"],
 
   lists: () => [...productKeys.all, "list"],
 
-  list: (filters = {}) => [...productKeys.lists(), filters],
+  list: (page = 1) => [
+    ...productKeys.lists(),
+    { page },
+  ],
 
   details: () => [...productKeys.all, "detail"],
 
