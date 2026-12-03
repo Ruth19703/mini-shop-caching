@@ -1,11 +1,19 @@
+
 import { useNavigate, useParams } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCartPlus } from "@fortawesome/free-solid-svg-icons";
+
 import { useProductDetails } from "../hooks/useProductDetails";
+import { useCart } from "../context/CartContext";
+
 import Navbar from "../components/Navbar";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const { addToCart } = useCart();
 
   const {
     data: product,
@@ -30,7 +38,9 @@ function ProductDetails() {
         <Navbar />
 
         <div className="mx-auto mt-10 max-w-3xl rounded-xl bg-white p-8 text-center shadow-sm">
-          <p className="font-semibold text-red-600">{error.message}</p>
+          <p className="font-semibold text-red-600">
+            {error.message}
+          </p>
 
           <button
             onClick={() => navigate("/")}
@@ -85,7 +95,16 @@ function ProductDetails() {
               ⭐ {product.rating} / 5
             </p>
 
-            <p className="text-sm text-gray-500">
+            <button
+              type="button"
+              onClick={() => addToCart(product)}
+              className="flex w-full items-center justify-center gap-3 rounded-lg bg-blue-900 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+            >
+              <FontAwesomeIcon icon={faCartPlus} />
+              Add to Cart
+            </button>
+
+            <p className="mt-5 text-sm text-gray-500">
               {isFetching
                 ? "Checking for updated product information..."
                 : "Product information is up to date."}
