@@ -2,6 +2,7 @@
 import { useNavigate } from "react-router-dom";
 import { useProducts } from "../hooks/useProducts";
 import { useFavorites } from "../hooks/useFavorites";
+import { useCart } from "../context/CartContext";
 
 import Navbar from "../components/Navbar";
 import ProductGrid from "../components/ProductGrid";
@@ -10,7 +11,7 @@ import LoadingSkeleton from "../components/LoadingSkeleton";
 function Favorites() {
   const navigate = useNavigate();
 
-  // Subscribe to the products query so this page updates when the cache changes
+  // Get products from the React Query cache
   const {
     data: products = [],
     isPending,
@@ -18,8 +19,13 @@ function Favorites() {
     error,
   } = useProducts();
 
+  // Manage favourite products
   const { toggleFavorite } = useFavorites();
 
+  // Manage shopping cart
+  const { addToCart } = useCart();
+
+  // Display only favourite products
   const favoriteProducts = products.filter(
     (product) => product.isFavorite
   );
@@ -60,6 +66,7 @@ function Favorites() {
           <ProductGrid
             products={favoriteProducts}
             onToggleFavorite={toggleFavorite}
+            onAddToCart={addToCart}
             onViewDetails={(id) => navigate(`/products/${id}`)}
           />
         ) : (
