@@ -1,7 +1,10 @@
+
 import { useNavigate } from "react-router-dom";
 import { useProducts } from "../hooks/useProducts";
 import { useFavorites } from "../hooks/useFavorites";
 import { useOrderStatus } from "../hooks/useOrderStatus";
+import { useCart } from "../context/CartContext";
+
 import Navbar from "../components/Navbar";
 import ProductGrid from "../components/ProductGrid";
 import LoadingSkeleton from "../components/LoadingSkeleton";
@@ -20,8 +23,13 @@ function Products() {
   } = useProducts();
 
   const { toggleFavorite, isUpdatingFavorite } = useFavorites();
+  const { addToCart } = useCart();
 
-  const { order, isFetching: isPolling, advanceOrder } = useOrderStatus();
+  const {
+    order,
+    isFetching: isPolling,
+    advanceOrder,
+  } = useOrderStatus();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -30,16 +38,17 @@ function Products() {
       <main className="mx-auto max-w-7xl px-6 py-10">
         <section className="mb-10">
           <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-blue-600">
-            Week 9 Day 5
+            Discover Our Collection
           </p>
 
           <h1 className="mb-3 text-3xl font-bold text-blue-950 sm:text-4xl">
-            Caching, Refetching & Stale Data
+            Find Your Next Favorite
           </h1>
 
           <p className="max-w-2xl text-gray-600">
-            Explore how React Query caches products, refreshes stale data,
-            and keeps your shopping experience responsive.
+            Explore our collection of quality products at great prices.
+            Browse the latest arrivals, discover great deals, and find
+            something you'll love.
           </p>
         </section>
 
@@ -57,7 +66,9 @@ function Products() {
             </button>
 
             <span className="text-sm text-gray-500">
-              {isPolling ? "Checking order..." : "Order status is up to date"}
+              {isPolling
+                ? "Checking order..."
+                : "Order status is up to date"}
             </span>
           </div>
         </section>
@@ -66,7 +77,7 @@ function Products() {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">
-                Our Products
+                Shop Our Products
               </h2>
 
               <p className="mt-1 text-sm text-gray-500">
@@ -76,7 +87,7 @@ function Products() {
 
             <div className="flex items-center gap-3">
               <span className="text-sm text-gray-500">
-                {isFetching ? "Refreshing..." : "Data is up to date"}
+                {isFetching ? "Updating products..." : "Latest products"}
               </span>
 
               <button
@@ -110,13 +121,14 @@ function Products() {
             <ProductGrid
               products={products}
               onToggleFavorite={toggleFavorite}
+              onAddToCart={addToCart}
               onViewDetails={(id) => navigate(`/products/${id}`)}
             />
           )}
 
           {isUpdatingFavorite && (
             <p className="mt-4 text-sm text-blue-600">
-              Updating favorite...
+              Updating your favorites...
             </p>
           )}
         </section>
