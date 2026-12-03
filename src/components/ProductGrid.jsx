@@ -1,6 +1,12 @@
+
 import ProductCard from "./ProductCard";
 
-function ProductGrid({ products, onToggleFavorite, onViewDetails }) {
+function ProductGrid({
+  products,
+  onToggleFavorite,
+  onViewDetails,
+  onAddToCart,
+}) {
   if (!products || products.length === 0) {
     return (
       <div className="rounded-xl bg-white py-16 text-center shadow-sm">
@@ -19,6 +25,7 @@ function ProductGrid({ products, onToggleFavorite, onViewDetails }) {
           product={product}
           onToggleFavorite={onToggleFavorite}
           onViewDetails={onViewDetails}
+          onAddToCart={onAddToCart}
         />
       ))}
     </div>
