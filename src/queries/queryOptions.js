@@ -1,14 +1,20 @@
+
 import { queryOptions } from "@tanstack/react-query";
-import { fetchProducts, fetchProductById } from "../api/productApi";
+import {
+  fetchProducts,
+  fetchProductById,
+} from "../api/productApi";
 import { productKeys } from "./productKeys";
 
-export const productsQueryOptions = () =>
+// Query options for numbered product pages
+export const productsQueryOptions = (page = 1) =>
   queryOptions({
-    queryKey: productKeys.list(),
-    queryFn: fetchProducts,
+    queryKey: productKeys.list(page),
+    queryFn: () => fetchProducts(page),
     staleTime: 30 * 1000,
   });
 
+// Query options for individual product details
 export const productDetailQueryOptions = (id) =>
   queryOptions({
     queryKey: productKeys.detail(id),
