@@ -1,27 +1,28 @@
 
 import { useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useProducts } from "../hooks/useProducts";
 import { useFavorites } from "../hooks/useFavorites";
-import { productKeys } from "../queries/productKeys";
+
 import Navbar from "../components/Navbar";
 import ProductGrid from "../components/ProductGrid";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 function Favorites() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+
+  // Subscribe to the products query so this page updates when the cache changes
+  const {
+    data: products = [],
+    isPending,
+    isError,
+    error,
+  } = useProducts();
 
   const { toggleFavorite } = useFavorites();
-
-  const products =
-    queryClient.getQueryData(productKeys.list()) || [];
 
   const favoriteProducts = products.filter(
     (product) => product.isFavorite
   );
-
-  const handleRemoveFavorite = (product) => {
-    toggleFavorite(product);
-  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -49,10 +50,16 @@ function Favorites() {
           </p>
         </div>
 
-        {favoriteProducts.length > 0 ? (
+        {isPending ? (
+          <LoadingSkeleton />
+        ) : isError ? (
+          <div className="rounded-xl bg-red-50 p-6 text-center text-red-700">
+            {error.message}
+          </div>
+        ) : favoriteProducts.length > 0 ? (
           <ProductGrid
             products={favoriteProducts}
-            onToggleFavorite={handleRemoveFavorite}
+            onToggleFavorite={toggleFavorite}
             onViewDetails={(id) => navigate(`/products/${id}`)}
           />
         ) : (
