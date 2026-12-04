@@ -1,5 +1,10 @@
 
-import { useNavigate, useParams } from "react-router-dom";
+import {
+  useNavigate,
+  useParams,
+  useLocation,
+} from "react-router-dom";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCartPlus } from "@fortawesome/free-solid-svg-icons";
 
@@ -12,6 +17,7 @@ import LoadingSkeleton from "../components/LoadingSkeleton";
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { addToCart } = useCart();
 
@@ -43,7 +49,11 @@ function ProductDetails() {
           </p>
 
           <button
-            onClick={() => navigate("/")}
+            onClick={() =>
+              navigate("/", {
+                state: location.state,
+              })
+            }
             className="mt-5 rounded-lg bg-blue-900 px-5 py-2 text-white"
           >
             Back to Products
@@ -59,7 +69,11 @@ function ProductDetails() {
 
       <main className="mx-auto max-w-5xl px-6 py-10">
         <button
-          onClick={() => navigate("/")}
+          onClick={() =>
+            navigate("/", {
+              state: location.state,
+            })
+          }
           className="mb-8 font-semibold text-blue-900 hover:text-blue-600"
         >
           ← Back to Products

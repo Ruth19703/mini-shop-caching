@@ -1,6 +1,6 @@
 
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import { useProducts } from "../hooks/useProducts";
 import { useFavorites } from "../hooks/useFavorites";
@@ -14,8 +14,11 @@ import OrderStatus from "../components/OrderStatus";
 
 function Products() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(
+    location.state?.page || 1
+  );
 
   const {
     data,
@@ -41,11 +44,29 @@ function Products() {
     }
   };
 
-  // Keep the first three page numbers visible
   const visiblePages = Array.from(
     { length: Math.min(3, totalPages) },
     (_, index) => index + 1
   );
+
+  // Restore the previous scroll position when returning from details
+  useEffect(() => {
+    if (location.state?.scrollPosition !== undefined) {
+      window.scrollTo({
+        top: location.state.scrollPosition,
+        behavior: "instant",
+      });
+    }
+  }, [location.key, isPending]);
+
+  const openProductDetails = (id) => {
+    navigate(`/products/${id}`, {
+      state: {
+        page: currentPage,
+        scrollPosition: window.scrollY,
+      },
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -107,7 +128,7 @@ function Products() {
                 products={products}
                 onToggleFavorite={toggleFavorite}
                 onAddToCart={addToCart}
-                onViewDetails={(id) => navigate(`/products/${id}`)}
+                onViewDetails={openProductDetails}
               />
 
               {totalPages > 1 && (
