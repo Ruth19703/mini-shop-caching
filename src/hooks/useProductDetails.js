@@ -1,6 +1,6 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchProductById } from "../api/productApi";
+import { productDetailQueryOptions } from "../queries/queryOptions";
 import { productKeys } from "../queries/productKeys";
 
 export const useProductDetails = (id) => {
@@ -28,16 +28,14 @@ export const useProductDetails = (id) => {
     return null;
   };
 
+  const detailOptions = productDetailQueryOptions(id);
+
   return useQuery({
-    queryKey: productKeys.detail(id),
-    queryFn: () => fetchProductById(id),
+    ...detailOptions,
     enabled: Boolean(id),
-    staleTime: 60 * 1000,
 
     // Use cached product data immediately when available
-    initialData: () => {
-      return getCachedProduct()?.product;
-    },
+    initialData: () => getCachedProduct()?.product,
 
     // Preserve the original cached page timestamp
     initialDataUpdatedAt: () => {
