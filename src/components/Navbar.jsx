@@ -18,10 +18,7 @@ function Navbar() {
     <nav className="sticky top-0 z-50 border-b border-gray-200 bg-white px-6 py-4 shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
         <NavLink to="/" className="flex items-center gap-3 text-2xl font-bold text-blue-900">
-          <FontAwesomeIcon
-            icon={faCartShopping}
-            className="text-blue-600"
-          />
+          
           <span>
             Mini<span className="text-blue-500">Shop</span>
           </span>
@@ -49,7 +46,7 @@ function Navbar() {
           >
             <FontAwesomeIcon icon={faCartShopping} size="lg" />
 
-            <span className="font-medium">Cart</span>
+            <span className="font-medium"></span>
 
             {cartCount > 0 && (
               <span className="absolute -right-3 -top-3 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white">
