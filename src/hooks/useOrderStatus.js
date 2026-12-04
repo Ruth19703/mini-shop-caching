@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -19,13 +20,19 @@ export const useOrderStatus = () => {
   const orderQuery = useQuery({
     queryKey: ["order", 1001],
     queryFn: () => fetchOrderStatus(statusIndex),
+
     initialData: () => ({
       id: 1001,
       status: "processing",
       updatedAt: new Date().toISOString(),
     }),
+
+    staleTime: 0,
+    gcTime: 60 * 1000,
+
     refetchInterval: (query) =>
       query.state.data?.status === "delivered" ? false : 5000,
+
     refetchIntervalInBackground: false,
   });
 
